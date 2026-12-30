@@ -11,7 +11,7 @@ Escucha un instrumento melódico y escribe en vivo la partitura. Todo el anális
 npm install && npm run build && npm test
 rm -rf desktop/web && cp -r dist/web desktop/
 cd desktop && npx electron-builder --linux
-npx electron-builder --win nsis portable --x64      # desde Linux necesita wine y wine32
+npx electron-builder --win --x64
 cd .. && ANDROID_JAR=… KEYSTORE=… KSPASS=… ./android/build.sh
 ```
 La prueba con sonido usa las muestras del paquete npm `tonejs-instrument-saxophone-mp3` (`SAX_DIR`) y ffmpeg.
