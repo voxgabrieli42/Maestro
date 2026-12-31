@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' blob:; style-src 'self' 'unsafe-inline'; media-src blob:; worker-src blob: 'self'">
+<title>Partitura Viva</title><link rel="stylesheet" href="app.css"></head>
+<body>
+<header>
+  <div class="who"><button id="insBtn" class="ins" aria-haspopup="dialog"></button><p id="facts"></p></div>
+  <div class="tools"><button id="view" class="txt"></button><button id="openMenu" class="txt">Archivo</button><button id="openSet" class="txt strong">Ajustes</button></div>
+</header>
+<main id="stage"><canvas id="cv" aria-label="Partitura"></canvas>
+  <div id="empty"><h1>Toca y la partitura se escribe sola</h1><p id="emptyMsg">Pulsa Grabar y empieza a tocar. Mejor en una sala tranquila, con el micrófono a un metro del instrumento.</p></div>
+  <div id="count" hidden></div><div id="toast" role="status" hidden></div>
+</main>
+<section id="fix" hidden aria-label="Corregir la lectura">
+  <button data-fix="half" title="Escribir con notas el doble de rápidas">Pulso ÷2</button><button data-fix="double" title="Escribir con notas el doble de largas">Pulso ×2</button>
+  <button data-fix="left">◂ Barra</button><button data-fix="right">Barra ▸</button><button data-fix="undo" id="undo">Borrar última nota</button>
+</section>
+<footer>
+  <div class="now"><b id="note">–</b><span id="cents"></span><div class="lvl" aria-hidden="true"><i id="lvl"></i></div></div>
+  <button id="rec" class="rec"><span class="dot"></span><span id="recT">Grabar</span></button>
+  <div class="right"><span id="time">0:00</span><button id="play" class="txt" disabled>Escuchar</button></div>
+</footer>
+<dialog id="menu"><form method="dialog"><h2>Archivo</h2>
+  <label class="row">Título<input id="title" type="text" value="Solo sin título" maxlength="80"></label>
+  <h3>Guardar la partitura</h3><div class="grid"><button type="button" data-exp="pdf">PDF</button><button type="button" data-exp="xml">MusicXML (MuseScore, Finale, Sibelius)</button><button type="button" data-exp="mid">MIDI</button><button type="button" data-exp="wav">Audio WAV</button><button type="button" data-exp="json">Proyecto editable</button></div>
+  <h3>Abrir</h3><div class="grid"><button type="button" id="impA">Transcribir un archivo de audio</button><button type="button" id="impP">Abrir proyecto</button></div>
+  <input type="file" id="fileA" accept="audio/*,.wav,.mp3,.ogg,.m4a,.flac" hidden><input type="file" id="fileP" accept=".json,application/json" hidden>
+  <button class="close">Cerrar</button></form></dialog>
+<dialog id="set"><form method="dialog"><h2>Ajustes del escriba</h2><p class="hint">Puedes cambiarlos después de tocar: la partitura se vuelve a escribir con la misma toma.</p>
+  <div id="fields"></div><button class="close">Listo</button></form></dialog>
+<script src="app.js"></script></body></html>
