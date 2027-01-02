@@ -9,5 +9,5 @@ dalvik-exchange --dex --min-sdk-version=26 --output="$O/classes.dex" "$O/cls"
 aapt package -f -M AndroidManifest.xml -S res -A "$O/assets" -I "$ANDROID_JAR" -F "$O/raw.apk"
 (cd "$O" && aapt add raw.apk classes.dex >/dev/null)
 zipalign -f 4 "$O/raw.apk" "$O/aligned.apk"
-apksigner sign --ks "$KEYSTORE" --ks-pass env:KSPASS --min-sdk-version 26 --out "$O/PartituraViva-0.1.0-android.apk" "$O/aligned.apk"
-apksigner verify --verbose "$O/PartituraViva-0.1.0-android.apk"
+apksigner sign --ks "$KEYSTORE" --ks-pass env:KSPASS --min-sdk-version 26 --out "$O/PartituraViva-0.2.0-android.apk" "$O/aligned.apk"
+apksigner verify --verbose "$O/PartituraViva-0.2.0-android.apk"

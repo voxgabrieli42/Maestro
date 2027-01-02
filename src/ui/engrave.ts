@@ -13,7 +13,9 @@ const G = {
 const TOP = { treble: 38, treble8vb: 31, bass: 26, alto: 32 }; // índice diatónico de la línea superior
 const CLEFY = { treble: 3, treble8vb: 3, bass: 1, alto: 2 };
 const HW = 1.18;
-export interface Theme { ink: string; accent: string; soft: string; }
+export interface Theme { ink: string; accent: string; soft: string; mark?(note: number): NoteMark | undefined; }
+/** Resultado de una nota al practicar. El signo acompaña siempre al color, para no depender solo de él. */
+export interface NoteMark { color: string; sign?: 'x' | 'early' | 'late'; }
 interface LI { it: Item; x: number; y: number; up: boolean; stem: number; beam: number; flags: number; last?: boolean; }
 interface Beam { i0: number; i1: number; up: boolean; y0: number; slope: number; }
 export interface Laid { m: Measure; items: LI[]; beams: Beam[]; w: number; key: string; }
@@ -78,7 +80,7 @@ export class Engraver {
   }
   measure(c: CanvasRenderingContext2D, i: number, x0: number, st: number, th: Theme, hot: number, end: boolean) {
     const L = this.laid[i], N = this.score.notes; this.font(c); const X = (q: LI) => x0 + q.x * st;
-    const color = (q: LI) => { const n = q.it.note; const v = n !== undefined && (n === hot || (hot === -1 && this.live && N[n].open)) ? th.accent : th.ink; c.fillStyle = c.strokeStyle = v; };
+    const color = (q: LI) => { const n = q.it.note; const v = n !== undefined && (n === hot || (hot === -1 && this.live && N[n].open)) ? th.accent : n !== undefined ? th.mark?.(n)?.color ?? th.ink : th.ink; c.fillStyle = c.strokeStyle = v; };
     for (const q of L.items) {
       color(q); const x = X(q), it = q.it;
       if (it.type === 'rest') { if (it.full) this.g(c, G.rest[1], x0 + (L.w * st) / 2 - .56, 1); else { this.g(c, G.rest[it.base], x, it.base === 1 ? 1 : 2); if (it.dots) this.g(c, G.dot, x + 1.4, 1.5); } continue; }
@@ -92,7 +94,7 @@ export class Engraver {
         c.lineWidth = .12; c.beginPath(); c.moveTo(sx, q.y + (q.up ? -.17 : .17)); c.lineTo(sx, tip); c.stroke();
         if (q.beam < 0 && q.flags) this.g(c, (q.up ? G.flagU : G.flagD)[q.flags], sx - .06, tip);
       }
-      const n = N[it.note!]; if (!it.tieIn) this.artic(c, n, x, q);
+      const n = N[it.note!]; if (!it.tieIn) { this.artic(c, n, x, q); const s = th.mark?.(it.note!)?.sign; if (s) this.sign(c, s, x + HW / 2, Math.min(-1.5, q.y - 1.8, q.up && it.base > 1 ? q.stem - 1 : 0)); }
     }
     c.fillStyle = c.strokeStyle = th.ink;
     for (const b of L.beams) {
@@ -117,6 +119,13 @@ export class Engraver {
     }
     const xe = x0 + L.w * st, last = i === this.laid.length - 1; if (last && this.live) return;
     c.lineWidth = .16; c.beginPath(); if (last && end) { c.moveTo(xe - .9, 0); c.lineTo(xe - .9, 4); c.stroke(); c.fillRect(xe - .5, 0, .5, 4); } else { c.moveTo(xe, -.05); c.lineTo(xe, 4.05); c.stroke(); }
+  }
+  /** ✕ nota equivocada u olvidada, ‹ antes de tiempo, › tarde. */
+  private sign(c: CanvasRenderingContext2D, s: NonNullable<NoteMark['sign']>, x: number, y: number) {
+    const r = .42; c.lineWidth = .2; c.beginPath();
+    if (s === 'x') { c.moveTo(x - r, y - r); c.lineTo(x + r, y + r); c.moveTo(x + r, y - r); c.lineTo(x - r, y + r); }
+    else { const d = s === 'early' ? 1 : -1; c.moveTo(x + d * r * .6, y - r); c.lineTo(x - d * r * .6, y); c.lineTo(x + d * r * .6, y + r); }
+    c.stroke();
   }
   private artic(c: CanvasRenderingContext2D, n: SNote, x: number, q: LI) {
     const below = q.up; let y = q.y + (below ? 1 : -1);

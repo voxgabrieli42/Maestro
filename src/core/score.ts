@@ -191,6 +191,14 @@ function dynamics(N: SNote[], e: NoteEvent[], sens: number): Hairpin[] {
   return H;
 }
 
+export interface FixedNote { tick: number; dur: number; midi: number; slur?: boolean; staccato?: boolean; accent?: boolean; } // midi real
+/** Partitura con posiciones ya conocidas (un solo para practicar): no pasa por el escriba. */
+export function fixedScore(notes: FixedNote[], times: { on: number; off: number }[], meter: Meter, key: { fifths: number; minor: boolean }, s: Settings, bpm: number, swing: boolean): Score {
+  const ins = instrument(s.instrument), transpose = s.concertPitch ? (ins.id === 'guitar' ? 12 : 0) : ins.transpose, bar = (meter.num * 4 * Q) / meter.den, k: Key = { ...key, confidence: 1 };
+  const N: SNote[] = notes.map((n, i) => ({ id: i + 1, tick: n.tick, dur: n.dur, midi: n.midi, written: n.midi + transpose, on: times[i].on, off: times[i].off, staccato: !!n.staccato, accent: !!n.accent, slurIn: !!n.slur && i > 0, slurOut: !!notes[i + 1]?.slur, open: false, db: 0 }));
+  return { instrument: ins, transpose, meter, meterAuto: false, key: k, keyAuto: false, swing, bpm, notes: N, measures: notate(N, bar, meter, k, s, isTern(notes.map(n => n.tick), 0, COMPOUND(meter) ? 36 : 24)), hairpins: [], barLen: bar };
+}
+
 const VAL: [number, number, number][] = [[96, 1, 0], [72, 2, 1], [48, 2, 0], [36, 4, 1], [24, 4, 0], [18, 8, 1], [12, 8, 0], [9, 16, 1], [6, 16, 0], [3, 32, 0]];
 function allowed(v: number, pos: number, m: Meter, rest: boolean): boolean {
   if (COMPOUND(m)) { const r = pos % 36;

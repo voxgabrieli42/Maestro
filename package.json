@@ -1,7 +1,7 @@
 {
   "name": "partitura-viva",
   "productName": "Partitura Viva",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Transcribe en vivo un instrumento melódico a partitura tradicional",
   "private": true,
   "type": "module",
